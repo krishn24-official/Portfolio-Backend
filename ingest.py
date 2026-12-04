@@ -66,6 +66,29 @@ def build_chunks(data: dict) -> list[dict]:
             ),
         })
 
+    for i, job in enumerate(data.get("experience", [])):
+        chunks.append({
+            "id": f"experience-{i}",
+            "section": "experience",
+            "title": f"{job['title']} at {job['company']}",
+            "text": (
+                f"Work experience: {data['name']} worked as {job['title']} at "
+                f"{job['company']} ({job['duration']}). "
+                + " ".join(f"{b}." for b in job.get("bullets", []))
+            ),
+        })
+
+    for i, edu in enumerate(data.get("education", [])):
+        chunks.append({
+            "id": f"education-{i}",
+            "section": "education",
+            "title": "Education",
+            "text": (
+                f"Education: {data['name']} studied {edu['degree']} at "
+                f"{edu['institution']} ({edu['duration']}). {edu.get('detail', '')}"
+            ),
+        })
+
     for project in data["projects"]:
         links = []
         if project.get("liveUrl"):
@@ -91,7 +114,7 @@ def build_chunks(data: dict) -> list[dict]:
 
 
 def main():
-    data = json.loads(DATA_PATH.read_text())
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     chunks = build_chunks(data)
 
     print(f"Built {len(chunks)} chunks. Indexing into ChromaDB...")
