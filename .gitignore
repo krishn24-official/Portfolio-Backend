@@ -16,6 +16,9 @@ env/
 # Vector database (generated via python ingest.py)
 chroma_db/
 
+# Embedding model, downloaded by python ingest.py (see embeddings.py)
+.models/
+
 # Logs
 *.log
 

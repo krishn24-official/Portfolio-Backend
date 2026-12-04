@@ -7,7 +7,8 @@ from datetime import date
 from pathlib import Path
 
 import chromadb
-from chromadb.utils import embedding_functions
+
+from embeddings import get_embedding_function
 from groq import Groq
 
 CHROMA_PATH = str(Path(__file__).parent / "chroma_db")
@@ -69,7 +70,7 @@ def _get_collection():
     global _collection
     if _collection is None:
         client = chromadb.PersistentClient(path=CHROMA_PATH)
-        ef = embedding_functions.DefaultEmbeddingFunction()
+        ef = get_embedding_function()
         _collection = client.get_collection(COLLECTION_NAME, embedding_function=ef)
     return _collection
 

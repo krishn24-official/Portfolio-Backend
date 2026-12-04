@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import re
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -15,7 +16,7 @@ from slowapi.util import get_remote_address
 
 load_dotenv()
 
-from rag import answer_question  # noqa: E402  (needs .env loaded first for GROQ_MODEL)
+from rag import answer_question, retrieve  # noqa: E402  (needs .env loaded first for GROQ_MODEL)
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -69,7 +70,19 @@ def global_key(request: Request) -> str:
 
 limiter = Limiter(key_func=client_ip)
 
-app = FastAPI(title="Portfolio Chatbot API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Load the vector index and embedding model before serving, so the first
+    # visitor after a cold start doesn't pay for it inside their chat request.
+    try:
+        retrieve("warm up")
+        logger.info("Embedding model and vector index loaded")
+    except Exception:
+        logger.exception("Warm-up failed; the first chat request will retry")
+    yield
+
+
+app = FastAPI(title="Portfolio Chatbot API", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 

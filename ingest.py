@@ -14,7 +14,8 @@ import json
 from pathlib import Path
 
 import chromadb
-from chromadb.utils import embedding_functions
+
+from embeddings import get_embedding_function
 
 DATA_PATH = Path(__file__).parent / "data" / "portfolio_content.json"
 CHROMA_PATH = str(Path(__file__).parent / "chroma_db")
@@ -119,7 +120,7 @@ def main():
 
     print(f"Built {len(chunks)} chunks. Indexing into ChromaDB...")
     client = chromadb.PersistentClient(path=CHROMA_PATH)
-    ef = embedding_functions.DefaultEmbeddingFunction()
+    ef = get_embedding_function()
 
     # Start clean each time so re-running ingest.py never leaves stale chunks
     # from a previous version of the data.
