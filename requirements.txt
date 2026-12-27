@@ -6,3 +6,5 @@ python-dotenv==1.2.4
 slowapi==0.1.10
 pydantic[email]==2.14.3
 resend==2.53.2
+# Used by chromadb, which accepts any version, but 1.0 removed methods it calls.
+tokenizers==0.23.3
